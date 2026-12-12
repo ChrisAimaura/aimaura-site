@@ -1,0 +1,149 @@
+/* ==========================================================================
+   AIMAURA SHOWCASE ADDITIONS (December 2026)
+   Loaded after styles.css. Adds:
+     1. the interactive 3D model (#explore)
+     2. streaming platform cards (#live)
+     3. the YouTube video embed (#watch)
+     4. footer social icons and legal line
+   Colours are kept in one place so they can be matched to styles.css.
+   ========================================================================== */
+:root{
+  --sc-accent:#8b5cf6;        /* Aimaura violet */
+  --sc-accent-hi:#a78bfa;
+  --sc-accent-rgb:139,92,246;
+  --sc-ink:#f4f1fb;
+  --sc-ink-dim:rgba(244,241,251,.72);
+  --sc-ink-mute:rgba(244,241,251,.52);
+  --sc-surface:rgba(255,255,255,.035);
+  --sc-surface-hi:rgba(255,255,255,.06);
+  --sc-edge:rgba(255,255,255,.09);
+  --sc-edge-hi:rgba(var(--sc-accent-rgb),.55);
+  --sc-radius:18px;
+  --sc-radius-sm:12px;
+}
+
+/* Registered trademark symbol: small and raised so it doesn't disturb line height */
+/* hidden SVG icon sprite (replaces an inline style attribute, which the CSP blocks) */
+.svg-sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+sup.tm{font-size:.55em;line-height:0;vertical-align:super;margin-inline-start:.05em;font-weight:500}
+
+/* ---------------------------------------------------------------- 1. 3D ---- */
+.ds3d{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:24px;align-items:stretch;margin-top:8px}
+.ds3d__stage{position:relative;min-height:440px;aspect-ratio:16/10;border-radius:var(--sc-radius);overflow:hidden;
+  border:1px solid var(--sc-edge);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 100%,rgba(var(--sc-accent-rgb),.22),transparent 70%),
+    radial-gradient(ellipse 60% 50% at 50% 0%,rgba(var(--sc-accent-rgb),.08),transparent 70%),
+    linear-gradient(180deg,#120a20 0%,#08050f 100%)}
+/* the "ring of light" from the config app, in Aimaura violet */
+.ds3d__stage::before{content:"";position:absolute;left:50%;bottom:-62%;width:120%;aspect-ratio:1;transform:translateX(-50%);
+  border-radius:50%;pointer-events:none;
+  background:
+    radial-gradient(circle,transparent 61%,rgba(var(--sc-accent-rgb),.10) 62%,transparent 64%),
+    radial-gradient(circle,transparent 72%,rgba(var(--sc-accent-rgb),.07) 73%,transparent 75%),
+    radial-gradient(circle,transparent 84%,rgba(var(--sc-accent-rgb),.05) 85%,transparent 87%)}
+.ds3d__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:4% 6% 12%;
+  transition:opacity .6s ease;pointer-events:none}
+.ds3d__canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none;
+  opacity:0;transition:opacity .6s ease}
+.ds3d__canvas:active{cursor:grabbing}
+.ds3d__stage.is-ready .ds3d__canvas{opacity:1}
+.ds3d__stage.is-ready .ds3d__poster{opacity:0}
+.ds3d__status{position:absolute;left:50%;top:18px;transform:translateX(-50%);padding:7px 14px;border-radius:999px;
+  font-size:13px;color:var(--sc-ink-dim);background:rgba(7,4,13,.7);border:1px solid var(--sc-edge);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap;pointer-events:none}
+.ds3d__status:empty{display:none}
+.ds3d__load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}
+.ds3d__load[hidden]{display:none}
+.ds3d__toolbar{position:absolute;right:14px;top:14px;display:flex;gap:8px;z-index:3}
+.ds3d__tool{font:inherit;font-size:13px;font-weight:500;color:var(--sc-ink);cursor:pointer;
+  padding:7px 12px;border-radius:999px;border:1px solid var(--sc-edge);background:rgba(7,4,13,.62);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:border-color .15s,background .15s}
+.ds3d__tool:hover{border-color:var(--sc-edge-hi)}
+.ds3d__tool[aria-pressed="true"]{border-color:var(--sc-accent);background:rgba(var(--sc-accent-rgb),.22)}
+.ds3d__tool:focus-visible,.ds3d__chip:focus-visible,.ds3d__swatch:focus-visible{outline:2px solid var(--sc-accent-hi);outline-offset:2px}
+.ds3d__stage:not(.is-ready) .ds3d__toolbar{display:none}
+.ds3d__hint{position:absolute;left:0;right:0;bottom:12px;margin:0;text-align:center;font-size:12px;
+  letter-spacing:.04em;color:var(--sc-ink-mute);pointer-events:none}
+.ds3d__tip{position:absolute;display:none;z-index:4;pointer-events:none;padding:8px 11px;border-radius:10px;
+  background:rgba(18,10,32,.92);border:1px solid var(--sc-edge-hi);box-shadow:0 10px 28px -12px rgba(0,0,0,.8)}
+.ds3d__tip .n{display:block;font-size:13px;font-weight:600;color:var(--sc-ink)}
+.ds3d__tip .s{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--sc-ink-mute);margin-top:2px}
+
+.ds3d__panel{display:flex;flex-direction:column;gap:22px;padding:24px;border-radius:var(--sc-radius);
+  border:1px solid var(--sc-edge);background:var(--sc-surface)}
+.ds3d__label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--sc-ink-mute);margin-bottom:10px}
+.ds3d__chips{display:flex;flex-wrap:wrap;gap:8px}
+.ds3d__chip{font:inherit;font-size:14px;color:var(--sc-ink);cursor:pointer;padding:8px 13px;border-radius:999px;
+  border:1px solid var(--sc-edge);background:var(--sc-surface-hi);transition:border-color .15s,background .15s,box-shadow .15s}
+.ds3d__chip:hover{border-color:var(--sc-edge-hi)}
+.ds3d__chip[aria-pressed="true"]{border-color:var(--sc-accent);background:rgba(var(--sc-accent-rgb),.24);
+  box-shadow:0 0 18px -4px rgba(var(--sc-accent-rgb),.7)}
+.ds3d__info{padding:16px 18px;border-radius:var(--sc-radius-sm);border:1px solid var(--sc-edge);
+  background:linear-gradient(180deg,rgba(var(--sc-accent-rgb),.10),rgba(var(--sc-accent-rgb),.02));min-height:150px}
+.ds3d__info h3{margin:0 0 6px;font-size:18px}
+.ds3d__info p{margin:0;color:var(--sc-ink-dim);font-size:15px;line-height:1.55}
+.ds3d__swatches{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ds3d__swatch{display:flex;align-items:center;gap:9px;font:inherit;font-size:14px;color:var(--sc-ink);cursor:pointer;
+  padding:8px 10px;border-radius:var(--sc-radius-sm);border:1px solid var(--sc-edge);background:var(--sc-surface-hi);text-align:start}
+.ds3d__swatch .ds3d__dot{flex:none;width:18px;height:18px;border-radius:50%;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+/* swatch colours live here, not in the HTML, so the page needs no inline styles (CSP) */
+.ds3d__swatch[data-colourway="prototype"] .ds3d__dot{background:#22c164}
+.ds3d__swatch[data-colourway="violet"] .ds3d__dot{background:#7c3aed}
+.ds3d__swatch[data-colourway="graphite"] .ds3d__dot{background:#3b3f47}
+.ds3d__swatch[data-colourway="arctic"] .ds3d__dot{background:linear-gradient(135deg,#eef0f3 50%,#b07a45 50%)}
+.ds3d__swatch:hover{border-color:var(--sc-edge-hi)}
+.ds3d__swatch[aria-checked="true"]{border-color:var(--sc-accent);background:rgba(var(--sc-accent-rgb),.18)}
+.ds3d__note{margin:auto 0 0;font-size:12.5px;color:var(--sc-ink-mute)}
+
+@media (max-width:980px){
+  .ds3d{grid-template-columns:1fr}
+  .ds3d__stage{aspect-ratio:4/3;min-height:340px}
+}
+@media (max-width:560px){
+  .ds3d__stage{aspect-ratio:1/1;min-height:300px}
+  .ds3d__toolbar{left:12px;right:12px;justify-content:flex-end}
+  .ds3d__hint{font-size:11px}
+  .ds3d__panel{padding:18px}
+}
+
+/* --------------------------------------------------------- 2. Platforms ---- */
+.platforms{list-style:none;margin:22px 0 18px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.platform{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--sc-radius-sm);
+  border:1px solid var(--sc-edge);background:var(--sc-surface);color:var(--sc-ink);text-decoration:none;
+  transition:border-color .15s,background .15s,transform .15s}
+.platform[hidden]{display:flex}                 /* always shown: we're live on every channel */
+.platform:hover,.platform:focus-visible{border-color:var(--brand,var(--sc-accent));background:var(--sc-surface-hi);transform:translateY(-1px)}
+.platform:focus-visible{outline:2px solid var(--sc-accent-hi);outline-offset:2px}
+.platform__icon{flex:none;width:28px;height:28px;color:var(--brand,var(--sc-accent))}
+.platform__text{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.platform__text strong{font-size:15px}
+.platform__text span{font-size:13px;color:var(--sc-ink-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.platform--twitch{--brand:#9146ff}
+.platform--youtube{--brand:#ff0033}
+.platform--tiktok{--brand:#25f4ee}
+.platform--facebook{--brand:#1877f2}
+@media (max-width:420px){.platforms{grid-template-columns:1fr}}
+
+/* ------------------------------------------------------------- 3. Video ---- */
+.video{max-width:980px;margin:8px auto 0}
+.video__frame{position:relative;aspect-ratio:16/9;border-radius:var(--sc-radius);overflow:hidden;
+  border:1px solid var(--sc-edge);background:#000;
+  box-shadow:0 30px 80px -30px rgba(var(--sc-accent-rgb),.55)}
+.video__frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video__cta{display:flex;justify-content:center;margin-top:22px}
+.btn__icon{width:20px;height:20px;margin-inline-end:8px;vertical-align:-4px}
+
+/* ------------------------------------------------------------ 4. Footer ---- */
+.footer__social{list-style:none;margin:0;padding:0;display:flex;gap:10px}
+.footer__social a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;
+  border:1px solid var(--sc-edge);color:var(--sc-ink-dim);transition:color .15s,border-color .15s}
+.footer__social a:hover,.footer__social a:focus-visible{color:var(--sc-ink);border-color:var(--sc-accent)}
+.footer__social svg{width:18px;height:18px}
+.footer__legal p{margin:14px 0 0;font-size:12.5px;color:var(--sc-ink-mute)}
+
+@media (prefers-reduced-motion:reduce){
+  .ds3d__poster,.ds3d__canvas,.platform{transition:none}
+}
